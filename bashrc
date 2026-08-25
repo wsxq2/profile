@@ -533,8 +533,8 @@ function sp(){
     export http_proxy=http://$host:$port/
     export https_proxy=http://$host:$port/
     export HTTPS_PROXY=http://$host:$port/
-    export no_proxy=localhost,127.0.0.1,192.168.0.0/24,172.0.0.0/8
-    export NO_PROXY=localhost,127.0.0.1,192.168.0.0/24,172.0.0.0/8
+    export no_proxy=localhost,127.0.0.1,192.168.0.0/16,172.0.0.0/8
+    export NO_PROXY=localhost,127.0.0.1,192.168.0.0/16,172.0.0.0/8
     # export ftp_proxy=http://127.0.0.1:1080/
     # export all_proxy=socks://127.0.0.1:1080/
 }
@@ -1029,7 +1029,7 @@ if [[ -f /opt/ros/humble/setup.bash ]]; then
 elif [[ -f /opt/ros/noetic/setup.bash ]]; then
     ros_version=noetic
 fi
-if [[ -n ${ros_version} ]]; then
+if [[ -n ${ros_version} && ${V_AUTO_SOURCE_ROS} == 1  ]]; then
     source /opt/ros/${ros_version}/setup.bash
     export ROS_DOMAIN_ID=${V_ROS_DOMAIN_ID:-1}
     [[ -f /usr/share/colcon_cd/function/colcon_cd.sh ]] && source /usr/share/colcon_cd/function/colcon_cd.sh
@@ -1074,3 +1074,4 @@ function sid() {
 if which wslinfo &> /dev/null; then
     export MESA_D3D12_DEFAULT_ADAPTER_NAME=5600M
 fi
+
