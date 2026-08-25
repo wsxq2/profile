@@ -1050,13 +1050,13 @@ if [[ -n ${ros_version} ]]; then
     elif [[ $ros_version == "humble" ]]; then
         export TURTLEBOT3_MODEL=waffle
         export GAZEBO_MODEL_PATH=$GAZEBO_MODEL_PATH:/opt/ros/humble/share/turtlebot3_gazebo/models
-        if [[ -n $V_ROS_CUSTOM_SETUP ]]; then
-            source $V_ROS_CUSTOM_SETUP
-        fi
         if [[ -n $V_CYCLONEDDS_URI ]]; then
             export CYCLONEDDS_URI=$V_CYCLONEDDS_URI
             export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
         fi
+    fi
+    if [[ -n $V_ROS_CUSTOM_SETUP ]]; then
+        source $V_ROS_CUSTOM_SETUP
     fi
 fi
 
