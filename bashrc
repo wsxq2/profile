@@ -953,6 +953,92 @@ alias sts='stty sane'
 # for clangd
 pathmunge $HOME/.local/share/llvm/bin
 
+install_latest_clangd()
+{
+  local release_url
+  local version
+  local download_url
+  local temp_dir
+  local archive
+  local clangd_binary
+
+  command -v curl >/dev/null || {
+    echo "Error: curl is not installed"
+    return 1
+  }
+
+  command -v unzip >/dev/null || {
+    echo "Error: unzip is not installed"
+    return 1
+  }
+
+  case "$(uname -m)" in
+    x86_64 | amd64)
+      ;;
+    *)
+      echo "Error: unsupported architecture: $(uname -m)"
+      return 1
+      ;;
+  esac
+
+  echo "Checking the latest clangd release..."
+
+  release_url="$(
+    curl -fsSL \
+      -o /dev/null \
+      -w '%{url_effective}' \
+      https://github.com/clangd/clangd/releases/latest
+  )" || {
+    echo "Error: failed to query the latest clangd release"
+    return 1
+  }
+
+  version="${release_url##*/}"
+  if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "Error: invalid release version: $version"
+    return 1
+  fi
+
+  download_url="https://github.com/clangd/clangd/releases/download/${version}/clangd-linux-${version}.zip"
+  temp_dir="$(mktemp -d)" || return 1
+  archive="${temp_dir}/clangd-linux.zip"
+
+  echo "Downloading clangd ${version}..."
+
+  if ! curl -fL --retry 3 -o "$archive" "$download_url"; then
+    echo "Error: failed to download clangd ${version}"
+    rm -rf "$temp_dir"
+    return 1
+  fi
+
+  if ! unzip -q "$archive" -d "$temp_dir"; then
+    echo "Error: failed to extract the archive"
+    rm -rf "$temp_dir"
+    return 1
+  fi
+
+  clangd_binary="$(
+    find "$temp_dir" -type f -path '*/bin/clangd' -perm /111 -print -quit
+  )"
+
+  if [[ -z "$clangd_binary" ]]; then
+    echo "Error: clangd executable was not found in the archive"
+    rm -rf "$temp_dir"
+    return 1
+  fi
+
+  if ! sudo install -m 0755 "$clangd_binary" /usr/local/bin/clangd; then
+    echo "Error: failed to install clangd"
+    rm -rf "$temp_dir"
+    return 1
+  fi
+
+  rm -rf "$temp_dir"
+
+  echo "clangd ${version} installed successfully:"
+  /usr/local/bin/clangd --version
+}
+
 # compile one file with compile_commands.json
 compile_one(){
     local file="${1}"
