@@ -1072,7 +1072,13 @@ unset -f pathmunge
 
 # for ROS
 ros_version=""
-if [[ -f /opt/ros/humble/setup.bash ]]; then
+if [[ -n ${V_ROS_VERSION:-} ]]; then
+    if [[ ${V_ROS_VERSION} =~ ^[a-z]+$ && -f /opt/ros/${V_ROS_VERSION}/setup.bash ]]; then
+        ros_version=$V_ROS_VERSION
+    fi
+elif [[ -f /opt/ros/jazzy/setup.bash ]]; then
+    ros_version=jazzy
+elif [[ -f /opt/ros/humble/setup.bash ]]; then
     ros_version=humble
 elif [[ -f /opt/ros/noetic/setup.bash ]]; then
     ros_version=noetic
