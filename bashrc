@@ -1127,5 +1127,6 @@ function sid() {
 
 if which wslinfo &> /dev/null; then
     export MESA_D3D12_DEFAULT_ADAPTER_NAME=5600M
+    export GALLIUM_DRIVER=d3d12
 fi
 
